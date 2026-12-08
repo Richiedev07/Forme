@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, "Bodoni MT", "Times New Roman", serif;
+  --color-silver: #8e8e93;
+  --color-graphite: #141414;
+  --color-fog: #d9d9dc;
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Semantic colours switch per section with data-theme="light" | "dark". */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --fg: #ffffff;
+  --muted: #b6b6bc;
+  --line: rgb(255 255 255 / 0.14);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #000000;
+  --muted: #5b5b61;
+  --line: rgb(0 0 0 / 0.14);
+}
+
+@layer base {
+  html {
+    background: #000;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: #fff;
+    color: #000;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Typography: Bodoni Moda carries the brand voice; Hanken Grotesk does the work. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+    font-optical-sizing: auto;
+  }
+
+  .section {
+    padding-block: clamp(5rem, 11vw, 9.5rem);
+  }
+
+  /* Liquid glass: layered translucency, a lit top edge and a pointer-following highlight. */
+  .glass {
+    position: relative;
+    /* A plain translucent fill plus lit edges. Gradient fills were avoided on purpose: they rendered unreliably in some software renderers. */
+    background-color: rgb(255 255 255 / 0.065);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 1px 0 0 rgb(255 255 255 / 0.07),
+      inset 0 -1px 0 rgb(255 255 255 / 0.04),
+      inset 0 0 48px rgb(255 255 255 / 0.025),
+      0 40px 90px -40px rgb(0 0 0 / 0.8);
+  }
+  /* Blur is expensive on phones, so only surfaces that sit over moving or busy content opt in. */
+  .glass-blur {
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+  .glass[data-spot]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-cine);
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(255 255 255 / 0.18),
+      transparent 62%
+    );
+  }
+  .glass[data-spot]:hover::after {
+    opacity: 1;
+  }
+  .glass-nav {
+    background: rgb(8 8 8 / 0.42);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / 0.13);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 18px 50px -20px rgb(0 0 0 / 0.7);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.32rem 0.8rem;
+    font-size: 0.78rem;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .chip-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  /* A product card lit in its own colour (set --accent on the element). */
+  .accent-card {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow:
+      inset 0 2px 0 var(--accent),
+      inset 0 0 48px color-mix(in srgb, var(--accent) 9%, transparent),
+      0 40px 90px -40px color-mix(in srgb, var(--accent) 38%, black);
+  }
+  .accent-card[data-spot]::after {
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--accent) 28%, transparent),
+      transparent 62%
+    );
+  }
+
+  /* Labels attached to the 3D scene */
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: none;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: #fff;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .hero-chip::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--dot, #fff);
+    box-shadow: 0 0 10px var(--dot, #fff);
+  }
+
+  /* Text and content reveals. Content is only hidden when JavaScript is running (html.js). */
+  .js [data-reveal="fade"] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 1s var(--ease-cine),
+      transform 1s var(--ease-cine);
+    transition-delay: var(--d, 0ms);
+  }
+  .js [data-reveal="fade"].is-in {
+    opacity: 1;
+    transform: none;
+  }
+  .js [data-reveal="words"] .w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0 0.1em 0.14em;
+    margin: 0 -0.1em -0.14em;
+  }
+  .js [data-reveal="words"] .w > span {
+    display: inline-block;
+    transform: translateY(112%);
+    transition: transform 1.15s var(--ease-cine);
+    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 65ms);
+  }
+  .js [data-reveal="words"].is-in .w > span {
+    transform: translateY(0);
+  }
+
+  /* Animated strokes inside the product previews */
+  .flow {
+    stroke-dasharray: 5 9;
+    animation: flow 1.3s linear infinite;
+  }
+  .flow-fast {
+    stroke-dasharray: 3 7;
+    animation: flow 0.8s linear infinite;
+  }
+  .pulse {
+    animation: pulse-dot 2.4s ease-in-out infinite;
+  }
+  .bar {
+    transform-origin: bottom;
+    animation: bar 3.6s ease-in-out infinite alternate;
+  }
+  .spin-slow {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: spin-slow 80s linear infinite;
+  }
+  [data-paused="true"] .flow,
+  [data-paused="true"] .flow-fast,
+  [data-paused="true"] .pulse,
+  [data-paused="true"] .bar {
+    animation-play-state: paused;
+  }
+  .rm-only {
+    display: none;
+  }
+  .scroll-cue::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 40%;
+    background: #fff;
+    animation: scroll-cue 2.2s var(--ease-cine) infinite;
+  }
+}
+
+/* A fine film grain over everything keeps the black from looking flat. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes bar {
+  from {
+    transform: scaleY(0.8);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+  .js [data-reveal="fade"],
+  .js [data-reveal="words"] .w > span {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .rm-only {
+    display: inline;
+  }
+  .rm-hide {
+    display: none;
+  }
+}
